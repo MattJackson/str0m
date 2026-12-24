@@ -511,6 +511,21 @@ impl MediaLine {
             }
         }
 
+        let mut seen_rtpmap = [false; 256];
+        for a in &self.attrs {
+            if let MediaAttribute::RtpMap { pt, .. } = a {
+                let idx = usize::from(**pt);
+                if seen_rtpmap[idx] {
+                    return Some(format!(
+                        "More than one a=rtp_map:{} for mid: {}",
+                        pt,
+                        self.mid()
+                    ));
+                }
+                seen_rtpmap[idx] = true;
+            }
+        }
+
         // An RTX PT must identify only one primary PT, including across multiple fmtp lines.
         let mut rtx_apts = HashMap::new();
         for attr in &self.attrs {

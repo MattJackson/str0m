@@ -212,6 +212,10 @@ impl Streams {
             return;
         }
 
+        if self.streams_rx.len() >= 64 && self.stream_rx_by_midrid(midrid, false).is_none() {
+            return;
+        }
+
         let maybe_stream = self.stream_rx_by_midrid(midrid, false);
 
         let (ssrc_main, rtx) = if is_main {
